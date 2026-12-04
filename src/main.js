@@ -1,4 +1,8 @@
 import './style.css';
+import { inject } from '@vercel/analytics';
+import './community.js';
+
+inject();
 
 const translations = {
   bn: {
@@ -64,6 +68,7 @@ function setLanguage(language) {
   if (ratingInput.value) ratingHint.textContent = translations[currentLanguage].ratingSelected(Number(ratingInput.value));
   else ratingHint.textContent = translations[currentLanguage].ratingPrompt;
   menuButton.setAttribute('aria-label', header.classList.contains('mobile-menu-open') ? translations[currentLanguage].closeMenu : translations[currentLanguage].openMenu);
+  document.dispatchEvent(new Event('ccp-language-change'));
 }
 
 document.querySelectorAll('.language-btn').forEach((button) => {
@@ -186,6 +191,39 @@ function showToast(message) {
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => toast.classList.remove('visible'), 4800);
 }
+
+const configuredApkUrl = import.meta.env.VITE_ANDROID_APK_URL;
+const unavailableDownloadButton = document.querySelector('#download-button');
+if (configuredApkUrl && unavailableDownloadButton) {
+  try {
+    const url = new URL(configuredApkUrl);
+    if (url.protocol === 'https:') {
+      const link = document.createElement('a');
+      link.className = 'button button-download';
+      link.href = url.toString();
+      link.setAttribute('download', '');
+      link.rel = 'noopener noreferrer';
+      const label = document.createElement('span');
+      label.dataset.bn = 'এখনই APK ডাউনলোড করুন';
+      label.dataset.en = 'Download the APK now';
+      const icon = document.createElement('span');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = '↓';
+      link.append(label, icon);
+      unavailableDownloadButton.replaceWith(link);
+    }
+  } catch (error) {
+    console.warn('Ignoring invalid VITE_ANDROID_APK_URL');
+  }
+}
+
+const screenshotsTrack = document.querySelector('#screenshots-track');
+document.querySelector('#screens-prev').addEventListener('click', () => {
+  screenshotsTrack.scrollBy({ left: -screenshotsTrack.clientWidth * 0.78, behavior: 'smooth' });
+});
+document.querySelector('#screens-next').addEventListener('click', () => {
+  screenshotsTrack.scrollBy({ left: screenshotsTrack.clientWidth * 0.78, behavior: 'smooth' });
+});
 
 document.querySelector('#year').textContent = String(new Date().getFullYear());
 setLanguage('bn');
