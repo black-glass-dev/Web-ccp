@@ -1,0 +1,16 @@
+{
+  "name": "Cinema Cut Pro",
+  "short_name": "Cinema Cut Pro",
+  "description": "Your story. Your cut.",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#101010",
+  "icons": [
+    {
+      "src": "/images/cinema-cut-pro.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
